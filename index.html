@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Món Quà Giáng Sinh &amp; Tết — Dành Tặng Người Yêu</title>
+  <meta name="description" content="Hộp quà 3D tương tác, cây thông Giáng Sinh, cành đào Tết, bộ đếm ngày yêu và lời chúc bí mật gửi tặng người thương." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="season-christmas state-intro">
+  <!-- Nền Canvas 3D: sao, tuyết rơi, cánh hoa đào, cây thông 3D, cành đào 3D & pháo hoa -->
+  <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp ánh sáng nhung mờ sang trọng & khung hoa văn vàng kim -->
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div class="luxury-frame" aria-hidden="true">
+    <svg class="corner-filigree tl" viewBox="0 0 120 120" fill="none">
+      <path d="M8 112V36C8 20.5 20.5 8 36 8H112" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M18 90V42C18 28.7 28.7 18 42 18H90" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6"/>
+      <path d="M22 22C34 22 40 32 32 40C24 48 14 38 22 22Z" stroke="url(#goldGrad)" stroke-width="1.2"/>
+      <circle cx="14" cy="14" r="3.2" fill="#f6d584"/>
+      <circle cx="52" cy="14" r="1.8" fill="#f6d584"/>
+      <circle cx="14" cy="52" r="1.8" fill="#f6d584"/>
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#fff4d4"/>
+          <stop offset="0.5" stop-color="#d9a441"/>
+          <stop offset="1" stop-color="#9f6d1e" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <svg class="corner-filigree tr" viewBox="0 0 120 120" fill="none">
+      <path d="M8 112V36C8 20.5 20.5 8 36 8H112" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M18 90V42C18 28.7 28.7 18 42 18H90" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6"/>
+      <path d="M22 22C34 22 40 32 32 40C24 48 14 38 22 22Z" stroke="url(#goldGrad)" stroke-width="1.2"/>
+      <circle cx="14" cy="14" r="3.2" fill="#f6d584"/>
+    </svg>
+    <svg class="corner-filigree bl" viewBox="0 0 120 120" fill="none">
+      <path d="M8 112V36C8 20.5 20.5 8 36 8H112" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M18 90V42C18 28.7 28.7 18 42 18H90" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6"/>
+      <circle cx="14" cy="14" r="3.2" fill="#f6d584"/>
+    </svg>
+    <svg class="corner-filigree br" viewBox="0 0 120 120" fill="none">
+      <path d="M8 112V36C8 20.5 20.5 8 36 8H112" stroke="url(#goldGrad)" stroke-width="1.5"/>
+      <path d="M18 90V42C18 28.7 28.7 18 42 18H90" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.6"/>
+      <circle cx="14" cy="14" r="3.2" fill="#f6d584"/>
+    </svg>
+  </div>
+
+  <!-- ================= SCENE 1: HỘP QUÀ 3D MỞ MÀN ================= -->
+  <main id="introStage" class="intro-stage" aria-label="Hộp quà 3D mở màn">
+    <div class="intro-header">
+      <p class="eyebrow">✦ Noel Ấm Áp &bull; Xuân Tết Sum Vầy ✦</p>
+      <h1 id="introHeadline" class="intro-title">Có một phép màu nhỏ dành riêng cho em</h1>
+      <p id="introSubtext" class="intro-subtitle">
+        Từ đêm Giáng Sinh se lạnh đến khoảnh khắc Giao Thừa rực rỡ...
+      </p>
+    </div>
+
+    <!-- Không gian tương tác kéo xoay hộp quà 3D WebGL -->
+    <div class="gift-stage-spacer" id="giftStage" aria-label="Kéo để xoay hộp quà 3D, chạm để mở"></div>
+
+    <div class="intro-actions">
+      <button id="openGiftBtn" class="btn-gold-primary" type="button">
+        <span>Chạm để mở hộp quà</span>
+        <span class="btn-sparkle" aria-hidden="true">✦</span>
+      </button>
+      <p class="hint-text">Mẹo: Kéo xoay 360° mọi góc • Cuộn chuột để phóng to/thu nhỏ trước khi mở</p>
+    </div>
+  </main>
+
+  <!-- ================= SCENE 2: KHÔNG GIAN GIÁNG SINH & TẾT ================= -->
+  <section id="worldStage" class="world-stage" aria-label="Không gian Giáng Sinh và Tết" hidden>
+    <!-- Dây đèn lễ hội & đèn lồng rủ trang trí phía trên -->
+    <div class="festive-garland" aria-hidden="true">
+      <svg class="garland-wire" viewBox="0 0 1200 72" preserveAspectRatio="none">
+        <path d="M0,10 Q150,58 300,14 T600,14 T900,14 T1200,10" fill="none" stroke="rgba(246,213,132,0.38)" stroke-width="1.5"/>
+      </svg>
+      <div class="garland-bulbs">
+        <span class="bulb b1"></span>
+        <span class="bulb b2"></span>
+        <span class="bulb b3"></span>
+        <span class="bulb b4"></span>
+        <span class="bulb b5"></span>
+        <span class="bulb b6"></span>
+        <span class="bulb b7"></span>
+        <span class="bulb b8"></span>
+        <span class="bulb b9"></span>
+      </div>
+    </div>
+
+    <!-- Câu đối chúc phúc hai bên (hiển thị tinh tế trên màn hình rộng khi ở chế độ Tết) -->
+    <div class="tet-scrolls" aria-hidden="true">
+      <div class="scroll-banner left">
+        <span class="scroll-rod"></span>
+        <p>Đông Qua<br/>Noel Ấm</p>
+        <span class="scroll-tassel"></span>
+      </div>
+      <div class="scroll-banner right">
+        <span class="scroll-rod"></span>
+        <p>Xuân Tới<br/>Trọn Yêu Thương</p>
+        <span class="scroll-tassel"></span>
+      </div>
+    </div>
+
+    <!-- Thanh điều khiển trên cùng -->
+    <header class="top-bar">
+      <div class="couple-pill">
+        <span id="coupleSender">Anh</span>
+        <span class="heart-beat" aria-hidden="true">❤</span>
+        <span id="coupleRecipient">Em Yêu</span>
+      </div>
+
+      <!-- Bộ chuyển đổi mùa: Giáng Sinh ⇄ Tết -->
+      <nav class="season-switcher" aria-label="Chuyển đổi không gian lễ hội">
+        <button
+          id="btnChristmas"
+          class="season-tab is-active"
+          type="button"
+          data-season="christmas"
+        >
+          <span aria-hidden="true">❄</span> Đêm Giáng Sinh
+        </button>
+        <button
+          id="btnTet"
+          class="season-tab"
+          type="button"
+          data-season="tet"
+        >
+          <span aria-hidden="true">🏮</span> Xuân Tết Sum Vầy
+        </button>
+      </nav>
+
+      <div class="top-controls">
+        <button
+          id="autoRotateBtn"
+          class="icon-pill is-playing"
+          type="button"
+          aria-pressed="true"
+          title="Bật/tắt tự động xoay 360°"
+        >
+          <span aria-hidden="true">⟳</span>
+          <span class="pill-label">Xoay 360°</span>
+        </button>
+        <button
+          id="resetViewBtn"
+          class="icon-pill"
+          type="button"
+          title="Đưa góc nhìn 3D về vị trí chuẩn"
+        >
+          <span aria-hidden="true">⌖</span>
+          <span class="pill-label">Góc chuẩn</span>
+        </button>
+        <button
+          id="scenicBtn"
+          class="icon-pill"
+          type="button"
+          aria-pressed="false"
+          title="Ẩn chữ & thẻ để ngắm trọn không gian 3D"
+        >
+          <span aria-hidden="true">👁</span>
+          <span class="pill-label">Ngắm cảnh</span>
+        </button>
+        <button
+          id="fireworksBtn"
+          class="icon-pill"
+          type="button"
+          title="Bắn pháo hoa chúc mừng"
+        >
+          <span aria-hidden="true">🎆</span>
+          <span class="pill-label">Pháo hoa</span>
+        </button>
+        <button
+          id="musicToggleBtn"
+          class="icon-pill"
+          type="button"
+          aria-pressed="false"
+          title="Bật hoặc tắt nhạc hộp nhạc lãng mạn"
+        >
+          <span class="music-icon" aria-hidden="true">♫</span>
+          <span class="pill-label" id="musicLabel">Bật nhạc</span>
+        </button>
+        <button
+          id="customizeBtn"
+          class="icon-pill"
+          type="button"
+          title="Tùy chỉnh tên, ngày yêu và lời chúc"
+        >
+          <span aria-hidden="true">✎</span>
+          <span class="pill-label">Tùy chỉnh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Khu vực trung tâm: Cây thông / Cành đào 3D + các món quà tương tác -->
+    <div class="center-stage">
+      <div class="scene-caption">
+        <p id="sceneSeasonBadge" class="scene-badge">Giáng Sinh An Lành 2026</p>
+        <h2 id="sceneTitle" class="scene-heading">Cây Thông Điều Ước</h2>
+        <p id="sceneHint" class="scene-sub">
+          Chạm vào từng quả châu &amp; hộp quà phát sáng để mở lời chúc bí mật
+        </p>
+      </div>
+
+      <!-- Lớp phủ đặt các nút quà tặng tương tác đúng vị trí trên cây 3D -->
+      <div id="interactiveOrnaments" class="ornaments-layer" aria-label="Các món quà tương tác">
+        <!-- Được tạo động bằng JS từ config -->
+      </div>
+
+      <!-- Thanh tiến độ thu thập điều ước + Nút mở Bức Thư Cuối -->
+      <div class="quest-bar">
+        <div class="quest-progress">
+          <span class="quest-text">
+            Đã mở <strong id="openedCount">0</strong>/<strong id="totalCount">8</strong> món quà bí mật
+          </span>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="finalLetterBtn" class="btn-wax-seal" type="button">
+          <span class="seal-emblem" aria-hidden="true">💌</span>
+          <span id="finalLetterBtnText">Bức Thư Bí Mật (Còn khóa)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh chân trang: Bộ đếm ngày yêu & Đếm ngược Giao thừa / Tết -->
+    <footer class="counters-dock" aria-label="Bộ đếm kỷ niệm và đếm ngược lễ hội">
+      <!-- Bộ đếm ngày yêu -->
+      <article class="glass-card counter-card love-counter-card">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">♥</span>
+          <div>
+            <h3>Hành Trình Yêu Nhau</h3>
+            <p id="loveStartLabel" class="card-meta">Từ 14/02/2024</p>
+          </div>
+        </div>
+        <div class="counter-grid">
+          <div class="time-unit is-highlight">
+            <strong id="loveDays">0</strong>
+            <span>Ngày</span>
+          </div>
+          <div class="time-unit">
+            <strong id="loveHours">00</strong>
+            <span>Giờ</span>
+          </div>
+          <div class="time-unit">
+            <strong id="loveMinutes">00</strong>
+            <span>Phút</span>
+          </div>
+          <div class="time-unit">
+            <strong id="loveSeconds">00</strong>
+            <span>Giây</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Đếm ngược Năm Mới Dương Lịch & Tết Nguyên Đán -->
+      <article class="glass-card counter-card festival-countdown-card">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">✦</span>
+          <div>
+            <h3 id="countdownHeading">Đếm Ngược Giao Thừa</h3>
+            <p id="countdownTargetLabel" class="card-meta">Năm Mới 2027 &amp; Tết Đinh Mùi</p>
+          </div>
+          <button id="switchCountdownBtn" class="mini-switch" type="button" title="Đổi mốc đếm ngược">
+            Đổi mốc
+          </button>
+        </div>
+        <div id="countdownGrid" class="counter-grid">
+          <div class="time-unit is-highlight">
+            <strong id="cdDays">00</strong>
+            <span>Ngày</span>
+          </div>
+          <div class="time-unit">
+            <strong id="cdHours">00</strong>
+            <span>Giờ</span>
+          </div>
+          <div class="time-unit">
+            <strong id="cdMinutes">00</strong>
+            <span>Phút</span>
+          </div>
+          <div class="time-unit">
+            <strong id="cdSeconds">00</strong>
+            <span>Giây</span>
+          </div>
+        </div>
+        <p id="countdownMessage" class="countdown-celebration" hidden></p>
+      </article>
+    </footer>
+  </section>
+
+  <!-- Nút thoát chế độ ngắm cảnh toàn màn hình -->
+  <button id="exitScenicBtn" class="scenic-exit-pill" type="button" hidden>
+    <span>✦ Hiện lại bảng điều khiển</span>
+  </button>
+
+  <!-- ================= MODAL MỞ MÓN QUÀ & LỜI CHÚC ================= -->
+  <div id="giftModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="velvet-modal">
+      <button id="closeModalBtn" class="modal-close" type="button" aria-label="Đóng cửa sổ">&times;</button>
+      <div class="modal-ornament-badge">
+        <span id="modalIcon" aria-hidden="true">✦</span>
+        <span id="modalBadge">Món quà bí mật</span>
+      </div>
+      <h2 id="modalTitle" class="modal-title">Tiêu đề món quà</h2>
+      <p id="modalSubtitle" class="modal-subtitle">Phụ đề</p>
+      <div class="gold-divider" aria-hidden="true"><span>❦</span></div>
+      <p id="modalMessage" class="modal-message"></p>
+      <div id="modalPromiseBox" class="promise-box">
+        <span class="promise-label">Dành riêng cho em</span>
+        <p id="modalPromise"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="modalNextBtn" class="btn-gold-primary btn-sm" type="button">
+          Cất giữ vào tim ♥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL BỨC THƯ BÍ MẬT CUỐI CÙNG ================= -->
+  <div id="letterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letterHeading" hidden>
+    <div class="parchment-letter">
+      <button id="closeLetterBtn" class="modal-close dark" type="button" aria-label="Đóng bức thư">&times;</button>
+      <div class="wax-seal-top" aria-hidden="true">♥</div>
+      <h2 id="letterHeading" class="letter-heading">Gửi Người Anh Thương Nhất,</h2>
+      <p id="letterSalutation" class="letter-salutation">Em yêu thương mến,</p>
+      <div id="letterBody" class="letter-body"></div>
+      <div class="letter-signoff">
+        <p id="letterClosing">Mãi thương em,</p>
+        <p id="letterSignature" class="handwriting-signature">Của riêng em ❤️ &mdash; Anh</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NGĂN TÙY CHỈNH CÁ NHÂN HÓA ================= -->
+  <aside id="customizeDrawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="customize-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerTitle">Cá Nhân Hóa Món Quà</h2>
+          <p>Điền tên hai bạn, ngày yêu &amp; xuất link gửi tặng riêng</p>
+        </div>
+        <button id="closeDrawerBtn" class="modal-close" type="button" aria-label="Đóng bảng tùy chỉnh">&times;</button>
+      </div>
+
+      <form id="customizeForm" class="drawer-form">
+        <div class="form-row-2">
+          <label class="field">
+            <span>Tên người gửi (bạn)</span>
+            <input type="text" id="inputSender" maxlength="30" required />
+          </label>
+          <label class="field">
+            <span>Tên người nhận (người yêu)</span>
+            <input type="text" id="inputRecipient" maxlength="30" required />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>Ngày bắt đầu yêu</span>
+            <input type="date" id="inputLoveDate" required />
+          </label>
+          <label class="field">
+            <span>Mở đầu với không gian</span>
+            <select id="inputDefaultSeason">
+              <option value="christmas">Giáng Sinh trước</option>
+              <option value="tet">Tết Xuân trước</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Lời tựa ngoài hộp quà</span>
+          <input type="text" id="inputIntroHeadline" maxlength="100" />
+        </label>
+
+        <div class="field-group-box">
+          <h3>Chỉnh sửa nhanh lời chúc từng món quà</h3>
+          <div id="giftMessagesEditor" class="gift-editors-list"></div>
+        </div>
+
+        <label class="field">
+          <span>Bức thư bí mật cuối cùng (mỗi đoạn xuống 1 dòng)</span>
+          <textarea id="inputFinalLetter" rows="5"></textarea>
+        </label>
+
+        <div class="drawer-actions">
+          <button type="submit" class="btn-gold-primary btn-sm">Lưu thay đổi</button>
+          <button type="button" id="copyShareLinkBtn" class="btn-outline-gold">
+            Sao chép link gửi người yêu
+          </button>
+          <button type="button" id="resetConfigBtn" class="btn-ghost-danger">
+            Khôi phục mặc định
+          </button>
+        </div>
+        <p id="shareFeedback" class="share-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </aside>
+
+  <script src="vendor/three-bundle.js"></script>
+  <script src="config.js"></script>
+  <script src="scene3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
